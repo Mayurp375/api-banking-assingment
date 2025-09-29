@@ -6,9 +6,7 @@ import jakarta.json.JsonObject;
 @ApplicationScoped
 public class Product {
     private static int nextId = 1; // Starting ID
-
     private Integer id;
-
     private String  name;
     private String description;
     private Double price;
@@ -18,7 +16,7 @@ public class Product {
         this.id = nextId++;
         this.name = product.getString("name");
         this.description = product.getString("description");
-        this.price = product.getJsonNumber("price").doubleValue();
+        this.price = product.getJsonNumber("price") .doubleValue();
         this.quantity = product.getInt("quantity");
     }
 

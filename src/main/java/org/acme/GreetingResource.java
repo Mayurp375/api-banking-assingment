@@ -1,5 +1,6 @@
 package org.acme;
 
+import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -14,12 +15,14 @@ public class GreetingResource {
 
     @Inject
     ProductService productService;
+
     @POST
     @Produces(MediaType.APPLICATION_JSON)
     public Response createProduct(Product product) {
         Product createdProduct = productService.createProduct(product);
         return Response.status(Response.Status.CREATED).entity(createdProduct).build();
     }
+
     @GET
     @Produces("application/json")
     public List<Product> getAllProducts() {
@@ -71,4 +74,35 @@ public class GreetingResource {
         return productService.getProductsSortedByPrice();
     }
 
+    @POST
+    @Path("/v1")
+    public Uni<Response> create(Product product) {
+        return productService.create(product).map(v -> Response.status(201).build());
+    }
+
+    @GET
+    @Path("/v1")
+    public Uni<List<Product>> getAll() {
+        return productService.getAll();
+    }
+
+    @GET
+    @Path("/v1/{id}")
+    public Uni<Response> getById(@PathParam("id") Long id) {
+        return productService.getById(id)
+                .map(product -> product != null ? Response.ok(product).build() : Response.status(404).build());
+    }
+
+    @PUT
+    @Path("/v1/{id}")
+    public Uni<Response> update(@PathParam("id") Integer id, Product product) {
+        product.setId(id);
+        return productService.update(product).map(v -> Response.ok().build());
+    }
+
+    @DELETE
+    @Path("/v1/{id}")
+    public Uni<Response> delete(@PathParam("id") Long id) {
+        return productService.delete(id).map(v -> Response.noContent().build());
+    }
 }
